@@ -5,6 +5,7 @@ set arch i8086
 b *0x7C00
 c
 b kernel_entry
-b init_idt
+b pic8259_enable_device
+b universal_handler
 c
 layout src

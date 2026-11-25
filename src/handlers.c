@@ -3,7 +3,24 @@
 //
 #include "structures.h"
 #include "kernel_panic.h"
+#include "printing_utils.h"
+#include "controller.h"
+#include "pic_initer.h"
+#include "asmutils.h"
+
+handler timer_handler;
+handler keyboard_handler;
+
 void universal_handler(context* ctx) {
+    if (ctx->vector == 32) {
+        timer_handler(ctx);
+        return;
+    }
+    if (ctx->vector == 33) {
+        keyboard_handler(ctx);
+        return;
+    }
+
     kernelpanic("Kernel panic: unhandled interrupt #%d at %x : %x\n"
                 "\n"
                 "Registers:\n"

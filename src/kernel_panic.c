@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include "kernel_panic.h"
 #include "printing_utils.h"
+#include "asmutils.h"
 
 void kernelpanic(const char* fmt, ...) {
     clear_interrupt();

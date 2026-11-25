@@ -97,15 +97,15 @@ clear_interrupt:
     cli
     ret
 
+[GLOBAL set_interrupt]
+set_interrupt:
+    sti
+    ret
+
 [GLOBAL load_idt]
 load_idt:
     mov ecx, dword[esp + 4]
     lidt [ecx]
-    ret
-
-[GLOBAL set_interrupt]
-set_interrupt:
-    sti
     ret
 
 pseudo_descriptor:
@@ -116,7 +116,7 @@ align 8
 gdt:
   .null_descriptor: dq 0
 
-  .data_segment_descriptor:
+  .kernel_data_segment_descriptor:
     dw 0xFFFF ;limit 15:00
     dw 0 ;base 15:00
     db 0 ;base 23:16
@@ -136,7 +136,7 @@ gdt:
     ; granularity 1
     db 0 ;base 31:24
 
-  .code_segment_descriptor:
+  .kernel_code_segment_descriptor:
     dw 0xFFFF ;limit 15:00
     dw 0 ;base 15:00
     db 0 ;base 23:16

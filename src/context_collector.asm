@@ -29,3 +29,12 @@ collect_context:
     add esp, 4
     push ebx
     call universal_handler
+
+    mov esp, ebx
+    popa
+    pop gs
+    pop fs
+    pop es
+    pop ds
+    add esp, 8
+    iret

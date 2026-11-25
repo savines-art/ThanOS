@@ -15,7 +15,7 @@ size_t get_num_len_dec(int number) {
     return ret;
 }
 
-size_t get_num_len_hex(int number) {
+size_t get_num_len_hex(size_t number) {
     size_t ret = 0;
     do {
         ret++;
@@ -34,7 +34,7 @@ int get_digit_dec(int number, size_t i) {
     return number;
 }
 
-int get_digit_hex(int number, size_t i) {
+int get_digit_hex(size_t number, size_t i) {
     return (number >> 4 * i) & 0xF;
 }
 
