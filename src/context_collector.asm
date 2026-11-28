@@ -30,7 +30,7 @@ collect_context:
     push ebx
     call universal_handler
 
-    mov esp, ebx
+    mov esp, ebx ;return to context
     popa
     pop gs
     pop fs

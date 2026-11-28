@@ -6,154 +6,10 @@
 
 #include "idt_initer.h"
 #include "asmutils.h"
-#include "controller.h"
-#include "kernel_panic.h"
 #include "pic_initer.h"
 #include "handlers.h"
 
-int timer_global;
-
-void delay() {
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 50000; j++) {
-            sync();
-        }
-        printf("%d ", i);
-    }
-    printf("\n");
-
-}
-
-void timer_handler_panic(context* ctx) {
-    kernelpanic("Kernel panic: unhandled interrupt #%d at %x : %x\n"
-                "\n"
-                "Registers:\n"
-                "EAX: %x, ECX: %x, EDX: %x, EBX: %x\n"
-                "ESP: %x, EBP: %x, ESI: %x, EDI: %x\n"
-                "DS: %x, ES: %x, FS: %x, GS: %x\n"
-                "\n"
-                "Error code:\n"
-                "common error code, value: %x\n"
-                "EFLAGS:\n"
-                "value: %x\n",
-                ctx->vector, ctx->cs, ctx->eip,
-                ctx->eax, ctx->ecx, ctx->edx, ctx->ebx,
-                ctx->esp, ctx->ebp, ctx->esi, ctx->edi,
-                ctx->ds, ctx->es, ctx->fs, ctx->gs,
-                ctx->error_code,
-                ctx->eflags);
-}
-
-void timer_handler_print_inc(context* ctx) {
-    printf("%d ", timer_global++);
-}
-
-void timer_handler_zero(context* ctx) {
-    timer_global = 0;
-}
-
-void timer_handler_print_inc_eoi(context* ctx) {
-    printf("%d ", timer_global++);
-    send_eoi(SYSTEM_TIMER);
-}
-
-void timer_handler_print_inc_eoi_sti_loop(context* ctx) {
-    printf("%d ", timer_global++);
-    send_eoi(SYSTEM_TIMER);
-    set_interrupt();
-    endless_loop();
-}
-
-void timer_handler_print_n_eoi_sti_loop(context* ctx) {
-    printf("%d ", timer_global++);
-    if (timer_global < 100) {
-        send_eoi(SYSTEM_TIMER);
-        set_interrupt();
-    }
-    endless_loop();
-}
-
-void timer_handler_print_n_eoi_loop(context* ctx) {
-    printf("%d ", timer_global++);
-    if (timer_global < 100) {
-        send_eoi(SYSTEM_TIMER);
-    }
-    endless_loop();
-}
-
-void timer_handler_print_n_sti_loop(context* ctx) {
-    printf("%d ", timer_global++);
-    if (timer_global < 100) {
-        set_interrupt();
-    }
-    endless_loop();
-}
-
-void timer_handler_print_loop(context* ctx) {
-    printf("%d ", timer_global);
-    endless_loop();
-}
-
-void timer_handler_ultimate(context* ctx) {
-    clear_timer();
-    delay();
-    set_interrupt();
-    delay();
-}
-
-
-
-
-
-
-void keyboard_handler_panic(context* ctx) {
-    kernelpanic("Kernel panic: unhandled interrupt #%d at %x : %x\n"
-                "\n"
-                "Registers:\n"
-                "EAX: %x, ECX: %x, EDX: %x, EBX: %x\n"
-                "ESP: %x, EBP: %x, ESI: %x, EDI: %x\n"
-                "DS: %x, ES: %x, FS: %x, GS: %x\n"
-                "\n"
-                "Error code:\n"
-                "common error code, value: %x\n"
-                "EFLAGS:\n"
-                "value: %x\n",
-                ctx->vector, ctx->cs, ctx->eip,
-                ctx->eax, ctx->ecx, ctx->edx, ctx->ebx,
-                ctx->esp, ctx->ebp, ctx->esi, ctx->edi,
-                ctx->ds, ctx->es, ctx->fs, ctx->gs,
-                ctx->error_code,
-                ctx->eflags);
-}
-
-void keyboard_handler_print(context* ctx) {
-    char c = read_key();
-    printf("%c ", c);
-}
-
-void keyboard_handler_print_loop(context* ctx) {
-    char c = read_key();
-    printf("%c ", c);
-    endless_loop();
-}
-
-void keyboard_handler_print_sti_loop(context* ctx) {
-    char c = read_key();
-    printf("%c ", c);
-    set_interrupt();
-    endless_loop();
-}
-
-void keyboard_handler_print_eoi(context* ctx) {
-    char c = read_key();
-    printf("%c ", c);
-    send_eoi(KEYBOARD);
-}
-
-
-
-
-
+//expected: nothing
 void experiment1() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -161,6 +17,8 @@ void experiment1() {
     endless_loop();
 }
 
+//expected: correct kernel panic
+//cause: properly setup pic
 void experiment2() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -169,6 +27,7 @@ void experiment2() {
     endless_loop();
 }
 
+//expected: kernel panic after typing
 void experiment3() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -177,6 +36,8 @@ void experiment3() {
     endless_loop();
 }
 
+//expected: slow printing of increasing global
+//cause: we send eoi then print global then return to endless loop and then timer ticks again
 void experiment4() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -191,6 +52,8 @@ void endless_loop5() {
     }
 }
 
+//expected: fast printing with increment and zeroing global from time to time
+//cause: we print globals in loop then comes timer that zeroes global and we return to loop or in random point in printf or vga driver
 void experiment5() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -199,6 +62,8 @@ void experiment5() {
     endless_loop5();
 }
 
+//expected: fast printing with increment with some bullshit
+//cause: kinda simultanios printing from process and handler and change console
 void experiment6() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -207,6 +72,8 @@ void experiment6() {
     endless_loop5();
 }
 
+//expected: print global once
+//cause: we handle first timer tick and then dont send eoi => no interrupts generated
 void experiment7() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -215,6 +82,7 @@ void experiment7() {
     endless_loop();
 }
 
+//expected: slow printing with increment
 void experiment8() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -223,6 +91,10 @@ void experiment8() {
     endless_loop();
 }
 
+//expected: UB (in my case it printed with increment then stopped)
+//cause: handler1 prints then goes in loop
+//eoi sent => generates new interrupt that comes in endless loop of first handler
+//repeat => stack overflow!!
 void experiment9() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -231,6 +103,10 @@ void experiment9() {
     endless_loop();
 }
 
+//expected: print N numbers then stop
+//cause: we print and set interrupt then go in loop
+//then comes another timer handler and prints again
+//if global >= N then we dont send eoi and dont set interrupt so we just go in endless loop
 void experiment10() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(false);
@@ -239,6 +115,7 @@ void experiment10() {
     endless_loop();
 }
 
+//expected: print N nums then stop
 void experiment11() {
     init_idt(TRAP_GATE_TYPE);
     init_pic8259(false);
@@ -247,6 +124,7 @@ void experiment11() {
     endless_loop();
 }
 
+//expected: print N nums then stop
 void experiment12() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -255,6 +133,7 @@ void experiment12() {
     endless_loop();
 }
 
+//expected: print symbol from 0x60 port (it prints right, istg)
 void experiment13() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -263,6 +142,8 @@ void experiment13() {
     endless_loop();
 }
 
+//expected: print symbols mixed with printing global with increment without artefacts
+//cause: we dont send sti, so next interrupt comes only after previous ends and iret
 void experiment14() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -272,14 +153,19 @@ void experiment14() {
     endless_loop();
 }
 
+//expected: printing global then stoppage that won't interrupt even with keyboard
+//after printing global we didn't call sti so we don't do anything with new interrupts
 void experiment15() {
     init_idt(INTERRUPT_GATE_TYPE);
-    init_pic8259(false);
+    init_pic8259(true);
+    pic8259_enable_device(KEYBOARD, keyboard_handler_print);
     pic8259_enable_device(SYSTEM_TIMER, timer_handler_print_loop);
     set_interrupt();
     endless_loop();
 }
 
+//expected: print global with increment until key pressed then stoppage
+//cause: we dont call sti and stick in endless loop after pressing key
 void experiment16() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -289,6 +175,8 @@ void experiment16() {
     endless_loop();
 }
 
+//expected: printing symbols mixed with printing globals (if press too much, then UB)
+//cause: we call sti in keyboard handler so interrupts from timer still can come
 void experiment17() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -298,6 +186,8 @@ void experiment17() {
     endless_loop();
 }
 
+//expected: printing global then stoppage that can't be interrupted even after pressing key
+//cause: eoi wasnt generated by timer => no keyboard interrupt and stoppage in endless loop
 void experiment18() {
     init_idt(TRAP_GATE_TYPE);
     init_pic8259(false);
@@ -307,6 +197,9 @@ void experiment18() {
     endless_loop();
 }
 
+//expected: print of global then single print of symbol then only global
+//cause: pressing key causes interrupt with no cli and eoi, then it comes in endless loop
+//but timer still goes because he's cooler than keyboard
 void experiment19() {
     init_idt(TRAP_GATE_TYPE);
     init_pic8259(false);
@@ -316,6 +209,8 @@ void experiment19() {
     endless_loop();
 }
 
+//expected: fun
+//cause: beans
 void experiment20() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);

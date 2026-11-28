@@ -11,6 +11,146 @@
 handler timer_handler;
 handler keyboard_handler;
 
+int timer_global;
+
+//long delay so you could press a key
+void delay() {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 50000; j++) {
+            sync();
+        }
+        printf("%d ", i);
+    }
+    printf("\n");
+
+}
+
+void timer_handler_panic(context* ctx) {
+    kernelpanic("Kernel panic: unhandled interrupt #%d at %x : %x\n"
+                "\n"
+                "Registers:\n"
+                "EAX: %x, ECX: %x, EDX: %x, EBX: %x\n"
+                "ESP: %x, EBP: %x, ESI: %x, EDI: %x\n"
+                "DS: %x, ES: %x, FS: %x, GS: %x\n"
+                "\n"
+                "Error code:\n"
+                "common error code, value: %x\n"
+                "EFLAGS:\n"
+                "value: %x\n",
+                ctx->vector, ctx->cs, ctx->eip,
+                ctx->eax, ctx->ecx, ctx->edx, ctx->ebx,
+                ctx->esp, ctx->ebp, ctx->esi, ctx->edi,
+                ctx->ds, ctx->es, ctx->fs, ctx->gs,
+                ctx->error_code,
+                ctx->eflags);
+}
+
+void timer_handler_print_inc(context* ctx) {
+    printf("%d ", timer_global++);
+}
+
+void timer_handler_zero(context* ctx) {
+    timer_global = 0;
+}
+
+void timer_handler_print_inc_eoi(context* ctx) {
+    printf("%d ", timer_global++);
+    send_eoi(SYSTEM_TIMER);
+}
+
+void timer_handler_print_inc_eoi_sti_loop(context* ctx) {
+    printf("%d ", timer_global++);
+    send_eoi(SYSTEM_TIMER);
+    set_interrupt();
+    endless_loop();
+}
+
+void timer_handler_print_n_eoi_sti_loop(context* ctx) {
+    printf("%d ", timer_global++);
+    if (timer_global < 100) {
+        send_eoi(SYSTEM_TIMER);
+        set_interrupt();
+    }
+    endless_loop();
+}
+
+void timer_handler_print_n_eoi_loop(context* ctx) {
+    printf("%d ", timer_global++);
+    if (timer_global < 100) {
+        send_eoi(SYSTEM_TIMER);
+    }
+    endless_loop();
+}
+
+void timer_handler_print_n_sti_loop(context* ctx) {
+    printf("%d ", timer_global++);
+    if (timer_global < 100) {
+        set_interrupt();
+    }
+    endless_loop();
+}
+
+void timer_handler_print_loop(context* ctx) {
+    printf("%d ", timer_global);
+    endless_loop();
+}
+
+void timer_handler_ultimate(context* ctx) {
+    clear_timer();
+    delay();
+    set_interrupt();
+    delay();
+}
+
+
+
+
+
+
+void keyboard_handler_panic(context* ctx) {
+    kernelpanic("Kernel panic: unhandled interrupt #%d at %x : %x\n"
+                "\n"
+                "Registers:\n"
+                "EAX: %x, ECX: %x, EDX: %x, EBX: %x\n"
+                "ESP: %x, EBP: %x, ESI: %x, EDI: %x\n"
+                "DS: %x, ES: %x, FS: %x, GS: %x\n"
+                "\n"
+                "Error code:\n"
+                "common error code, value: %x\n"
+                "EFLAGS:\n"
+                "value: %x\n",
+                ctx->vector, ctx->cs, ctx->eip,
+                ctx->eax, ctx->ecx, ctx->edx, ctx->ebx,
+                ctx->esp, ctx->ebp, ctx->esi, ctx->edi,
+                ctx->ds, ctx->es, ctx->fs, ctx->gs,
+                ctx->error_code,
+                ctx->eflags);
+}
+
+void keyboard_handler_print(context* ctx) {
+    char c = read_key();
+    printf("%c ", c);
+}
+
+void keyboard_handler_print_loop(context* ctx) {
+    char c = read_key();
+    printf("%c ", c);
+    endless_loop();
+}
+
+void keyboard_handler_print_sti_loop(context* ctx) {
+    char c = read_key();
+    printf("%c ", c);
+    set_interrupt();
+    endless_loop();
+}
+
+void keyboard_handler_print_eoi(context* ctx) {
+    char c = read_key();
+    printf("%c ", c);
+    send_eoi(KEYBOARD);
+}
+
 void universal_handler(context* ctx) {
     if (ctx->vector == 32) {
         timer_handler(ctx);
