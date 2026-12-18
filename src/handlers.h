@@ -6,7 +6,7 @@
 #define THANOS_UNIVERSAL_HANDLER_H
 
 #include "structures.h"
-#include "pic_initer.h"
+#include "pic.h"
 
 void timer_handler_panic(context* ctx);
 void timer_handler_print_inc(context* ctx);

@@ -1,12 +1,10 @@
 //
 // Created by ko-artist on 11/1/26.
 //
-#include "structures.h"
 #include "kernel_panic.h"
 #include "printing_utils.h"
-#include "controller.h"
-#include "pic_initer.h"
 #include "asmutils.h"
+#include "pic.h"
 
 handler timer_handler;
 handler keyboard_handler;
@@ -96,7 +94,7 @@ void timer_handler_print_loop(context* ctx) {
 }
 
 void timer_handler_ultimate(context* ctx) {
-    clear_timer();
+    switch_device(SYSTEM_TIMER, false);
     delay();
     set_interrupt();
     delay();

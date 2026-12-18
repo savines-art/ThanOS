@@ -10,5 +10,8 @@ void endless_loop();
 void clear_interrupt();
 void set_interrupt();
 void load_idt(idt_pseudo_descriptor* pseudo);
+void sync();
+void pic_out(int port, unsigned char value);
+char pic_in(int port);
 
 #endif //THANOS_ASMUTILS_H

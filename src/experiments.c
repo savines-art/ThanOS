@@ -6,7 +6,7 @@
 
 #include "idt_initer.h"
 #include "asmutils.h"
-#include "pic_initer.h"
+#include "pic.h"
 #include "handlers.h"
 
 //expected: nothing
@@ -63,7 +63,7 @@ void experiment5() {
 }
 
 //expected: fast printing with increment with some bullshit
-//cause: kinda simultanios printing from process and handler and change console
+//cause: kinda simultaneous printing from process and handler and change console
 void experiment6() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
@@ -180,8 +180,8 @@ void experiment16() {
 void experiment17() {
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
-    pic8259_enable_device(KEYBOARD, keyboard_handler_print_sti_loop);
     pic8259_enable_device(SYSTEM_TIMER, timer_handler_print_inc);
+    pic8259_enable_device(KEYBOARD, keyboard_handler_print_sti_loop);
     set_interrupt();
     endless_loop();
 }
@@ -203,8 +203,8 @@ void experiment18() {
 void experiment19() {
     init_idt(TRAP_GATE_TYPE);
     init_pic8259(false);
-    pic8259_enable_device(KEYBOARD, keyboard_handler_print_loop);
     pic8259_enable_device(SYSTEM_TIMER, timer_handler_print_inc_eoi);
+    pic8259_enable_device(KEYBOARD, keyboard_handler_print_loop);
     set_interrupt();
     endless_loop();
 }

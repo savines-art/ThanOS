@@ -87,27 +87,6 @@ first:
 [EXTERN kernel_entry]
 call kernel_entry
 
-
-[GLOBAL endless_loop]
-endless_loop:
-  jmp endless_loop
-
-[GLOBAL clear_interrupt]
-clear_interrupt:
-    cli
-    ret
-
-[GLOBAL set_interrupt]
-set_interrupt:
-    sti
-    ret
-
-[GLOBAL load_idt]
-load_idt:
-    mov ecx, dword[esp + 4]
-    lidt [ecx]
-    ret
-
 pseudo_descriptor:
   dw 0x17
   dd gdt
@@ -156,7 +135,47 @@ gdt:
     ; granularity 1
     db 0 ;base 31:24
 
+  .app_data_segment_descriptor:
+    dw 0xFFFF ;limit 15:00
+    dw 0 ;base 15:00
+    db 0 ;base 23:16
+    db 0b11110010
+    ; accessed flag 0
+    ; write-enable 1
+    ; some heresy 0
+    ; executable 0 (data segment)
+    ; common segement 1
+    ; dpl 0b11
+    ; present flag 1
+    db 0b11001111
+    ; limit 19:16
+    ; avaiable 0
+    ; l-flag, but we don't use it
+    ; some heresy about 16-bit mode
+    ; granularity 1
+    db 0 ;base 31:24
 
+  .app_code_segment_descriptor:
+    dw 0xFFFF ;limit 15:00
+    dw 0 ;base 15:00
+    db 0 ;base 23:16
+    db 0b11111010
+    ; accessed flag 0
+    ; read-enable 1
+    ; comforming flag 0
+    ; executable 1 (code segment)
+    ; common segement 1
+    ; dpl 0b11
+    ; present flag 1
+    db 0b11001111
+    ; limit 19:16
+    ; avaiable 0
+    ; l-flag, but we don't use it
+    ; some heresy about 16-bit mode
+    ; granularity 1
+    db 0 ;base 31:24
+
+  tss_descriptor:
 
 
 times 510-($-$$) db 0

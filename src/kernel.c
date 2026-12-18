@@ -12,7 +12,7 @@
 void kernel_entry() {
     init_printer();
 
-    experiment19();
+    experiment20();
 
     set_interrupt();
     endless_loop();
