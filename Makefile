@@ -21,8 +21,12 @@ all: clean build test
 .tmp/%.o: src/%.asm | .tmp
 	$(NASM) $< -o $@
 
-.tmp/bootloader.o: src/bootloader.asm $(C_OBJECTS)
-	$(NASM) src/bootloader.asm -o .tmp/bootloader.o -DKERNEL_SIZE=$(shell cat $(C_OBJECTS) | wc -c | tr -d ' ')
+.tmp/bootloader.o: src/bootloader.asm $(C_OBJECTS) $(ASM_OBJECTS) linking.ld | .tmp
+	$(NASM) src/bootloader.asm -o .tmp/bootloader.o -DKERNEL_SIZE=0
+	$(LINKER) $(C_OBJECTS) $(ASM_OBJECTS) -T linking.ld -o .tmp/kernel_probe.elf
+	$(OBJCOPY) --only-section=.kernel .tmp/kernel_probe.elf .tmp/kernel_probe.bin
+	$(NASM) src/bootloader.asm -o .tmp/bootloader.o -DKERNEL_SIZE=$$(wc -c < .tmp/kernel_probe.bin | tr -d ' ')
+	rm -f .tmp/kernel_probe.elf .tmp/kernel_probe.bin
 
 .tmp/thanos.elf: $(C_OBJECTS) $(ASM_OBJECTS) .tmp/bootloader.o
 	$(LINKER) $(C_OBJECTS) $(ASM_OBJECTS) -T linking.ld -o .tmp/thanos.elf
@@ -42,10 +46,11 @@ clean:
 	mkdir .tmp
 
 test: build
-	qemu-system-i386 -cpu pentium2 -m 1g -fda thanos.img -monitor stdio -device VGA
+	qemu-system-i386 -cpu pentium2 -m 1g -fda thanos.img -accel kvm -monitor stdio -device VGA
 
 debug: build
 	qemu-system-i386 -cpu pentium2 -m 1g -fda thanos.img -monitor stdio -device VGA -s -S &
 	gdb
 
+.DELETE_ON_ERROR:
 .PHONY: all build clean test debug

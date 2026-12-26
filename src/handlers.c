@@ -5,22 +5,20 @@
 #include "printing_utils.h"
 #include "asmutils.h"
 #include "pic.h"
+#include <stddef.h>
 
 handler timer_handler;
 handler keyboard_handler;
 
-int timer_global;
+size_t timer_global;
 
 //long delay so you could press a key
 void delay() {
     for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 50000; j++) {
+        for (int j = 0; j < 50; j++) {
             sync();
         }
-        printf("%d ", i);
     }
-    printf("\n");
-
 }
 
 void timer_handler_panic(context* ctx) {
@@ -100,9 +98,14 @@ void timer_handler_ultimate(context* ctx) {
     delay();
 }
 
+void timer_handler_print_esp_loop(context* ctx) {
+    printf("%x ", get_esp());
+    endless_loop();
+}
 
-
-
+void syscall_handler(context* ctx) {
+    printf("%x ", ctx->eax);
+}
 
 
 void keyboard_handler_panic(context* ctx) {
@@ -156,6 +159,10 @@ void universal_handler(context* ctx) {
     }
     if (ctx->vector == 33) {
         keyboard_handler(ctx);
+        return;
+    }
+    if (ctx->vector == 0x30) {
+        syscall_handler(ctx);
         return;
     }
 

@@ -37,7 +37,7 @@ void init_idt(u8 gate_type) {
         idt[i].type = gate_type;
         idt[i].d = 1;
         idt[i].fixed4 = 0;
-        idt[i].dpl = 0;
+        idt[i].dpl = (i < 0x30) ? 0 : 3;
         idt[i].p = 1;
         idt[i].offset_16_31 = (size_t) tramplin >> 16;
     }

@@ -8,12 +8,10 @@
 #include "idt_initer.h"
 #include "asmutils.h"
 #include "experiments.h"
+#include "startup.h"
 
 void kernel_entry() {
-    init_printer();
-
-    experiment20();
-
+    init();
     set_interrupt();
     endless_loop();
 }

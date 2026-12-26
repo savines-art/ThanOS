@@ -11,7 +11,8 @@
 
 typedef struct {
     u16              limit_0_15   : 16;
-    u32              base_0_23    : 24;
+    u16              base_0_15    : 16;
+    u8               base_16_23   :  8;
     u8               type         :  4;
     u8               S            :  1;
     u8               DPL          :  2;
@@ -44,6 +45,27 @@ typedef struct {
     u16     idt_limit     : 16;
     u32     idt_base_addr : 32;
 } idt_pseudo_descriptor;
+
+typedef struct {
+    u32 unused1             : 32;
+    u32 esp0                : 32;
+    u16 ss0                 : 16;
+    u16 reserved2           : 16;
+    u64 unused2             : 64;
+    u64 unused3             : 64;
+    u64 unused4             : 64;
+    u64 unused5             : 64;
+    u64 unused6             : 64;
+    u64 unused7             : 64;
+    u64 unused8             : 64;
+    u64 unused9             : 64;
+    u64 unused10            : 64;
+    u64 unused11            : 64;
+    u64 unused12            : 64;
+    u16 unused13            : 16;
+    u16 io_map_base_address : 16;
+} task_state_segment;
+
 #pragma pack(pop)
 
 typedef struct {
@@ -65,4 +87,7 @@ typedef struct {
     u32 cs;
     u32 eflags;
 } context;
+
+extern segment_descriptor tss_descriptor;
+
 #endif

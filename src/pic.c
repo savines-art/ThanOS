@@ -56,6 +56,9 @@ void clear_devices() {
 
 void switch_device(int device_irq, bool enable) {
     int port = device_irq < 8 ? 0x21 : 0xA1;
+    if (device_irq >= 8) {
+        device_irq -= 8;
+    }
     unsigned char al = pic_in(port);
     unsigned char value = enable ? ~(1 << device_irq) : 1 << device_irq;
     al = enable ? al & value : al | value;
@@ -82,10 +85,10 @@ char read_key() {
 }
 
 void pic8259_enable_device(int device, handler handl) {
-    switch_device(device, true);
     if (device == SYSTEM_TIMER) {
         timer_handler = handl;
     } else if (device == KEYBOARD) {
         keyboard_handler = handl;
     }
+    switch_device(device, true);
 }

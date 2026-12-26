@@ -15,15 +15,5 @@ void experiment7();
 void experiment8();
 void experiment9();
 void experiment10();
-void experiment11();
-void experiment12();
-void experiment13();
-void experiment14();
-void experiment15();
-void experiment16();
-void experiment17();
-void experiment18();
-void experiment19();
-void experiment20();
 
 #endif //THANOS_EXPERIMENTS_H

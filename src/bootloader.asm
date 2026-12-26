@@ -1,18 +1,18 @@
 [BITS 16]
 
-%define data_segment_selector 8
+%define kernel_data_segment_selector 8
   ; 0b0000000000001 0 00
   ; cpl and rpl are 0
   ; table identificator 0 (global descriptor table)
   ; index 1
 
-%define code_segment_selector 16
+%define kernel_code_segment_selector 16
   ; 0b0000000000010 0 00
   ; cpl and rpl are 0
   ; table identificator 0 (global descriptor table)
   ; index 2
 
-%define SECTORS (KERNEL_SIZE + 512) / 512
+%define SECTORS (KERNEL_SIZE + 511) / 512
 
 mov ax, 0
 mov ds, ax
@@ -73,11 +73,11 @@ mov eax, cr0
 or eax, 1
 mov cr0, eax
 
-jmp code_segment_selector:first ;tramplin
+jmp kernel_code_segment_selector:first ;tramplin
 
 [BITS 32]
 first:
-  mov ax, data_segment_selector
+  mov ax, kernel_data_segment_selector
   mov ds, ax
   mov ss, ax
   mov es, ax
@@ -88,7 +88,7 @@ first:
 call kernel_entry
 
 pseudo_descriptor:
-  dw 0x17
+  dw 47
   dd gdt
 
 align 8
@@ -114,8 +114,8 @@ gdt:
     ; some heresy about 16-bit mode
     ; granularity 1
     db 0 ;base 31:24
-
-  .kernel_code_segment_descriptor:
+  [GLOBAL kernel_code_segment_descriptor]
+  kernel_code_segment_descriptor:
     dw 0xFFFF ;limit 15:00
     dw 0 ;base 15:00
     db 0 ;base 23:16
@@ -174,9 +174,22 @@ gdt:
     ; some heresy about 16-bit mode
     ; granularity 1
     db 0 ;base 31:24
-
+  [GLOBAL tss_descriptor]
   tss_descriptor:
-
+    dw 0x67 ;limit 15:0
+    dw 0 ;base 15:0
+    db 0 ;base 23:16
+    db 0b10001001
+    ; 1001 type (0x9 == task isn't executed rn, 0xB == task executed)
+    ; 0 fixed
+    ; 00 dpl
+    ; 1 present bit
+    db 0b00000000
+    ; 0000 limit 19:16
+    ; 0 avaiable bit
+    ; 00 fixed
+    ; 0 granularity bit
+    db 0 ;base 31:24
 
 times 510-($-$$) db 0
 dw 0xAA55

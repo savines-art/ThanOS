@@ -8,6 +8,7 @@
 #include "structures.h"
 #include "pic.h"
 
+void delay();
 void timer_handler_panic(context* ctx);
 void timer_handler_print_inc(context* ctx);
 void timer_handler_zero(context* ctx);
@@ -18,6 +19,9 @@ void timer_handler_print_n_eoi_loop(context* ctx);
 void timer_handler_print_n_sti_loop(context* ctx);
 void timer_handler_print_loop(context* ctx);
 void timer_handler_ultimate(context* ctx);
+void timer_handler_print_esp_loop(context* ctx);
+
+void syscall_handler(context* ctx);
 
 void keyboard_handler_panic(context* ctx);
 void keyboard_handler_print(context* ctx);
