@@ -94,8 +94,8 @@ pseudo_descriptor:
 align 8
 gdt:
   .null_descriptor: dq 0
-
-  .kernel_data_segment_descriptor:
+  [GLOBAL kernel_data_segment_descriptor]
+  kernel_data_segment_descriptor:
     dw 0xFFFF ;limit 15:00
     dw 0 ;base 15:00
     db 0 ;base 23:16

@@ -14,6 +14,7 @@
 
 void init();
 extern segment_descriptor tss_descriptor;
+
 typedef void (*user_process)();
 
 #endif //THANOS_STARTUP_H

@@ -49,7 +49,7 @@ test: build
 	qemu-system-i386 -cpu pentium2 -m 1g -fda thanos.img -accel kvm -monitor stdio -device VGA
 
 debug: build
-	qemu-system-i386 -cpu pentium2 -m 1g -fda thanos.img -monitor stdio -device VGA -s -S &
+	qemu-system-i386 -cpu pentium2 -m 1g -fda thanos.img -accel kvm -monitor stdio -device VGA -s -S &
 	gdb
 
 .DELETE_ON_ERROR:

@@ -33,9 +33,9 @@ void init() {
     init_printer();
     init_idt(INTERRUPT_GATE_TYPE);
     init_pic8259(true);
-    pic8259_enable_device(SYSTEM_TIMER, timer_handler_zero);
+    //pic8259_enable_device(SYSTEM_TIMER, timer_handler_zero);
     prepare_tss();
     u32* esp = malloc_undead(4096, 16);
-    process = experiment10;
-    jump_to_userspace((u32) process, (u16) app_code_segment_selector, (u32) get_eflags(), ((u32) esp) + 4096, (u16) app_data_segment_selector);
+    process = experiment3;
+    jump_to_userspace((u32) process, (u16) app_code_segment_selector, (u32) get_eflags(), ((u32) esp) + 4096 - 4, (u16) app_data_segment_selector);
 }

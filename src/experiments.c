@@ -9,7 +9,7 @@
 #include "pic.h"
 #include "handlers.h"
 #include "kernel_panic.h"
-
+extern segment_descriptor kernel_data_segment_descriptor;
 extern segment_descriptor kernel_code_segment_descriptor;
 
 void experiment1() {
